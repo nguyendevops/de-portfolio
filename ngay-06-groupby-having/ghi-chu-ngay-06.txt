@@ -1,0 +1,37 @@
+1.	Doanh thu theo từng danh mục trong năm 2025, chỉ tính đơn Completed.
+SELECT CategoryName, SUM(Revenue) AS DoanhThu
+FROM dbo.SalesFlat 
+WHERE YEAR(OrderDate) = 2025 AND Status = N'Completed'
+GROUP BY CategoryName 
+ORDER BY DoanhThu DESC;
+
+2.	Số đơn hàng và doanh thu trung bình mỗi đơn theo từng quý.
+SELECT DATEPART(QUARTER, OrderDate) AS Quy, YEAR(OrderDate) AS Nam,
+       COUNT(DISTINCT OrderID) AS SoDon,
+       SUM(Revenue) / COUNT(DISTINCT OrderID) AS DoanhThuTBMoiDon
+FROM dbo.SalesFlat 
+GROUP BY YEAR(OrderDate), DATEPART(QUARTER, OrderDate);
+
+3.	Các thành phố có hơn 900 đơn hàng (đếm từ bảng Orders).
+SELECT ShipCity, COUNT(*) AS SoDon 
+FROM dbo.Orders 
+GROUP BY ShipCity 
+HAVING COUNT(*) > 900;
+4.	Số khách hàng đăng ký (CreatedDate) theo từng năm và tháng.
+SELECT YEAR(CreatedDate) AS Nam, MONTH(CreatedDate) AS Thang, COUNT(*) AS SoKhach
+FROM dbo.Customers 
+GROUP BY YEAR(CreatedDate), MONTH(CreatedDate) 
+ORDER BY Nam, Thang;
+
+5.	Top 3 danh mục có doanh thu cao nhất.
+SELECT TOP 3 CategoryName, SUM(Revenue) AS DoanhThu
+FROM dbo.SalesFlat 
+GROUP BY CategoryName 
+ORDER BY DoanhThu DESC;
+
+6.	Doanh thu theo thứ trong tuần (thứ 2 đến chủ nhật).
+SELECT DATEPART(WEEKDAY, OrderDate) AS Thu, SUM(Revenue) AS DoanhThu
+FROM dbo.SalesFlat 
+GROUP BY DATEPART(WEEKDAY, OrderDate) 
+ORDER BY Thu;
+
