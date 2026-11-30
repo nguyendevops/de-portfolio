@@ -1,0 +1,19 @@
+1.	ROLLUP theo (Quý, Tháng) của năm 2025: doanh thu từng tháng, tổng từng quý, tổng năm.
+-- 1
+SELECT DATEPART(QUARTER, OrderDate) AS Quy, MONTH(OrderDate) AS Thang, SUM(Revenue) AS DoanhThu
+FROM dbo.SalesFlat WHERE YEAR(OrderDate) = 2025
+GROUP BY ROLLUP (DATEPART(QUARTER, OrderDate), MONTH(OrderDate));
+2.	CUBE theo (Status, ShipCity) đếm số đơn (COUNT DISTINCT OrderID).
+-- 2
+SELECT Status, ShipCity, COUNT(DISTINCT OrderID) AS SoDon
+FROM dbo.SalesFlat GROUP BY CUBE (Status, ShipCity);
+3.	Dùng PIVOT: mỗi dòng là thành phố, các cột là Completed, Shipping, Cancelled, giá trị là số đơn hàng.
+-- 3
+SELECT ShipCity, [Completed], [Shipping], [Cancelled]
+FROM (SELECT ShipCity, Status, OrderID FROM dbo.Orders) s
+PIVOT (COUNT(OrderID) FOR Status IN ([Completed], [Shipping], [Cancelled])) p;
+4.	Viết lại bài 1 bằng GROUPING SETS để cho ra cùng kết quả.
+-- 4
+SELECT DATEPART(QUARTER, OrderDate) AS Quy, MONTH(OrderDate) AS Thang, SUM(Revenue) AS DoanhThu
+FROM dbo.SalesFlat WHERE YEAR(OrderDate) = 2025
+GROUP BY GROUPING SETS ((DATEPART(QUARTER, OrderDate), MONTH(OrderDate)), (DATEPART(QUARTER, OrderDate)), ());
